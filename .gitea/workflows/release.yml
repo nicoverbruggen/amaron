@@ -1,0 +1,22 @@
+name: Prepare Amaron release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/nicoverbruggen/fntbld-oci@sha256:e17bde151d7da793aee02badfdc3973b4e6ec9d61c7baf9f1287b8fe2b89c521
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/build-family.sh
+      - run: python3 scripts/package_release.py
+      - uses: akkuman/gitea-release-action@v1
+        if: startsWith(gitea.ref, 'refs/tags/v')
+        with:
+          token: ${{ secrets.GITEA_TOKEN }}
+          draft: true
+          tag_name: ${{ gitea.ref_name }}
+          files: out/release/*.zip

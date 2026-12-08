@@ -1,0 +1,5 @@
+/.venv/
+/out/
+/proofs/
+/.tools/
+__pycache__/
